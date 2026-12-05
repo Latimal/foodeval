@@ -98,6 +98,51 @@ class SentenceTransformerAdapter:
         save_cache(self.name, self.dimension, texts, embeddings)
         return embeddings
 
+    def encode_queries(
+        self,
+        texts: list[str],
+        batch_size: int = 64,
+        normalize: bool = True,
+    ) -> np.ndarray:
+        """Encode retrieval queries using the model's configured 'query' prompt when set."""
+        prompts = getattr(self._model, "prompts", None)
+        q_prefix = prompts.get("query", "") if isinstance(prompts, dict) else ""
+        if not q_prefix:
+            return self.encode(texts, batch_size=batch_size, normalize=normalize)
+
+        cache_name = f"{self.name}__query"
+        cached = load_cache(cache_name, self.dimension, texts)
+        if cached is not None:
+            return cached
+
+        if not texts:
+            return np.empty((0, self.dimension), dtype=np.float32)
+
+        prefixed = [f"{q_prefix}{t}" for t in texts]
+        embeddings: np.ndarray = self._model.encode(
+            prefixed,
+            batch_size=batch_size,
+            normalize_embeddings=normalize,
+            show_progress_bar=False,
+            convert_to_numpy=True,
+        ).astype(np.float32)
+        if embeddings.shape[1] != self.dimension:
+            raise ValueError(
+                f"{self._model_name} produced {embeddings.shape[1]}d "
+                f"embeddings but adapter reports dimension {self.dimension}."
+            )
+        save_cache(cache_name, self.dimension, texts, embeddings)
+        return embeddings
+
+    def encode_documents(
+        self,
+        texts: list[str],
+        batch_size: int = 64,
+        normalize: bool = True,
+    ) -> np.ndarray:
+        """Encode retrieval corpus documents (unprefixed document space)."""
+        return self.encode(texts, batch_size=batch_size, normalize=normalize)
+
     @property
     def dimension(self) -> int:
         """Embedding dimension (after truncation if applied)."""

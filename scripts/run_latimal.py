@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Reproduce the Latimal food-embed-v1 leaderboard row via the public API.
+"""Reproduce the Latimal food-embed-v2 leaderboard row via the public API.
 
 Usage:
     export LATIMAL_API_KEY=...   # get a key at https://latimal.com
-    python3 scripts/run_latimal.py --dim 384 --output results/latimal_food_embed_v1_384.json
+    python3 scripts/run_latimal.py --dim 384 --output results/latimal_food_embed_v2_384.json
 
 Wraps the production /embed endpoint (https://food-embed.latimal.com) in the
 standard EmbeddingAdapter protocol and runs the full FoodEval suite. This is
@@ -55,7 +55,7 @@ class LatimalAPIAdapter:
 
     @property
     def name(self) -> str:
-        return "Latimal food-embed-v1"
+        return "Latimal food-embed-v2"
 
     @property
     def dimension(self) -> int:
