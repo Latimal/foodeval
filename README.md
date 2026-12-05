@@ -4,7 +4,7 @@
 
 **The food-domain benchmark for text embedding models.**
 
-Mainstream embedding benchmarks (MTEB, BEIR) contain no menu- or dish-level evaluations. The closest thing, NFCorpus, is medical-literature retrieval seeded from nutrition topics. Models that do well on those benchmarks stumble on food text. On our leaderboard, OpenAI's text-embedding-3-large, requested at d=384 through its native dimensions parameter, returns "egg white omelette" as its top hit for "egg free options" and "lassi" for "lactose free". Both queries score an NDCG@10 of 0.0, verifiable in its shipped result file. No general-purpose model reaches 0.24 NDCG@10 on diet and allergen search; Latimal food-embed-v2 is the first row on the board to clear it at 0.2618.
+Mainstream embedding benchmarks (MTEB, BEIR) contain no menu- or dish-level evaluations. The closest thing, NFCorpus, is medical-literature retrieval seeded from nutrition topics. Models that do well on those benchmarks stumble on food text. On our leaderboard, OpenAI's text-embedding-3-large, requested at d=384 through its native dimensions parameter, returns "egg white omelette" as its top hit for "egg free options" and "lassi" for "lactose free". Both queries score an NDCG@10 of 0.0, verifiable in its shipped result file. No general-purpose model reaches 0.24 NDCG@10 on diet and allergen search; Latimal food-embed-v1 is the first row on the board to clear it at 0.2618.
 
 On cross-lingual matching, two popular English-focused open-weight models (Nomic embed-text v1.5, Alibaba GTE-large-en v1.5) sit exactly at the all-positive floor, the F1 for calling every pair a match. That part is expected. The sharper result: the three dedicated multilingual models on the board (BAAI/bge-m3, multilingual-e5-large, Cohere multilingual-v3) clear the term-frequency baseline on that task by under 2.5 points of F1, while Voyage 4 Large, the strongest general-purpose model there, clears it by more than 11. bge-m3 prescribes no prefixes, so its margin is clean; the e5 row runs without its card's prefixes (see the protocol note below). FoodEval measures what generic benchmarks miss.
 
@@ -58,29 +58,28 @@ The MiniLM model is a 90 MB download, so this gives a first result table in minu
 
 ## Leaderboard
 
-Ten dense models evaluated at d=384, plus a lexical baseline at its native term-frequency dimension. FoodEval Score = unweighted mean across all 12 tasks. The built-in adapters reach more providers than the launch board covers; rows for Gemini, Vertex AI, and Bedrock models come in as community submissions (see Contributing Results). Browse the board interactively at the [FoodEval leaderboard Space](https://huggingface.co/spaces/latimal/foodeval-leaderboard); merged submissions appear there automatically.
+Nine dense models evaluated at d=384, plus a lexical baseline at its native term-frequency dimension. FoodEval Score = unweighted mean across all 12 tasks. The built-in adapters reach more providers than the launch board covers; rows for Gemini, Vertex AI, and Bedrock models come in as community submissions (see Contributing Results). Browse the board interactively at the [FoodEval leaderboard Space](https://huggingface.co/spaces/latimal/foodeval-leaderboard); merged submissions appear there automatically.
 
-A note on protocol, because the details change how you read the table. OpenAI is requested at 384 through its native dimensions parameter. The Latimal rows are truncated to 384 the same way as the open-weight rows; the public API also serves 384 directly through a dimension parameter, which is what the reproduction script uses. Voyage is requested at 512, the narrowest width its API serves above 384, then truncated to 384 and re-normalized; every other dense model, Cohere included, is truncated to its first 384 dimensions and re-normalized. Truncation can understate a model's native-dimension quality, so read each row as that model's d=384 operating point, a width production deployments commonly pay for.
+A note on protocol, because the details change how you read the table. OpenAI is requested at 384 through its native dimensions parameter. The Latimal row is truncated to 384 the same way as the open-weight rows; its public API also serves 384 directly through a dimension parameter, which is what the reproduction script uses. Voyage is requested at 512, the narrowest width its API serves above 384, then truncated to 384 and re-normalized; every other dense model, Cohere included, is truncated to its first 384 dimensions and re-normalized. Truncation can understate a model's native-dimension quality, so read each row as that model's d=384 operating point, a width production deployments commonly pay for.
 
-Cohere, Voyage, and Latimal food-embed-v2 use their retrieval query/document treatment on search tasks (queries encoded as search queries, everything else as documents); Cohere's classification and clustering input types are not used, so every text passes through each model's retrieval treatment. Open-weight models and Latimal food-embed-v1 are encoded as raw text with no instruction prefixes throughout, including models whose cards recommend or require them (multilingual-e5-large, Nomic embed-text v1.5); both cards prescribe prefixes for classification and clustering too, so those rows can be understated beyond retrieval. Prefixed runs are welcome as separate submissions (the package ships a `PromptedAdapter` wrapper for exactly this).
+Cohere, Voyage, and Latimal food-embed-v1 use their retrieval query/document treatment on search tasks (queries encoded as search queries, everything else as documents); Cohere's classification and clustering input types are not used, so every text passes through each model's retrieval treatment. Open-weight models are encoded as raw text with no instruction prefixes throughout, including models whose cards recommend or require them (multilingual-e5-large, Nomic embed-text v1.5); both cards prescribe prefixes for classification and clustering too, so those rows can be understated beyond retrieval. Prefixed runs are welcome as separate submissions (the package ships a `PromptedAdapter` wrapper for exactly this).
 
-Latimal food-embed-v2 and Latimal food-embed-v1 are our models. We publish the benchmark and hold rows on it, measured locally with the same harness; the public API is the reproduction route. The sub-tables below show where Latimal food-embed-v2 loses: Voyage, OpenAI, and Cohere embed-v4 outscore it on bare Search overall (while food-embed-v2 leads diet/allergen search at 0.2618); OpenAI and Voyage outscore it on Classification. The no-training rule binds our rows too. We screen our training corpora against the benchmark data for overlap, and the removal policy in [CONTRIBUTING](https://github.com/latimal/foodeval/blob/main/CONTRIBUTING.md) applies to our rows as it does to any submission. Reproduce the current row with [`scripts/run_latimal.py`](scripts/run_latimal.py) and an API key from [latimal.com](https://latimal.com) (self-serve; the free credit grant covers the full suite about ten times over). That script is the custom-adapter route for any model without a built-in adapter; its one caveat is in the reproducer notes below.
+Latimal food-embed-v1 is our model. We publish the benchmark and hold a row on it, measured locally with the same harness; the public API is the reproduction route. The sub-tables below show where it loses: Voyage, OpenAI, and Cohere embed-v4 outscore it on bare Search overall (while Latimal leads diet/allergen search at 0.2618); OpenAI and Voyage outscore it on Classification. The no-training rule binds our row too. We screen our training corpora against the benchmark data for overlap, and the removal policy in [CONTRIBUTING](https://github.com/latimal/foodeval/blob/main/CONTRIBUTING.md) applies to our row as it does to any submission. Reproduce the row with [`scripts/run_latimal.py`](scripts/run_latimal.py) and an API key from [latimal.com](https://latimal.com) (self-serve; the free credit grant covers the full suite about ten times over). That script is the custom-adapter route for any model without a built-in adapter; its one caveat is in the reproducer notes below.
 
 ### Overall
 
 | Rank | Model | Dim | Search | Matching | Classification | **FoodEval Score** |
 |------|-------|----:|-------:|---------:|---------------:|-------------------:|
-| 1 | Latimal food-embed-v2 | 384 | 0.5157 | 0.8459 | 0.7481 | **0.7277** |
-| 2 | Latimal food-embed-v1 | 384 | 0.4783 | 0.8513 | 0.7382 | **0.7176** |
-| 3 | OpenAI text-embedding-3-large | 384 | 0.5535 | 0.7580 | 0.8329 | **0.6961** |
-| 4 | Voyage 4 Large | 384 | 0.5577 | 0.7409 | 0.7895 | **0.6838** |
-| 5 | Cohere embed-v4 | 384 | 0.5173 | 0.7407 | 0.7369 | **0.6659** |
-| 6 | Nomic embed-text v1.5 | 384 | 0.4362 | 0.7390 | 0.7103 | **0.6357** |
-| 7 | Alibaba GTE-large-en v1.5 | 384 | 0.4741 | 0.6993 | 0.7156 | **0.6256** |
-| 8 | BAAI/bge-m3 | 384 | 0.4156 | 0.7182 | 0.7009 | **0.6159** |
-| 9 | Lexical (TF) | 4096 | 0.2852 | 0.7278 | 0.6885 | **0.5770** |
-| 10 | multilingual-e5-large | 384 | 0.3936 | 0.7038 | 0.3986 | **0.5750** |
-| 11 | Cohere multilingual-v3 | 384 | 0.3897 | 0.6823 | 0.5063 | **0.5701** |
+| 1 | Latimal food-embed-v1 | 384 | 0.5157 | 0.8459 | 0.7481 | **0.7277** |
+| 2 | OpenAI text-embedding-3-large | 384 | 0.5535 | 0.7580 | 0.8329 | **0.6961** |
+| 3 | Voyage 4 Large | 384 | 0.5577 | 0.7409 | 0.7895 | **0.6838** |
+| 4 | Cohere embed-v4 | 384 | 0.5173 | 0.7407 | 0.7369 | **0.6659** |
+| 5 | Nomic embed-text v1.5 | 384 | 0.4362 | 0.7390 | 0.7103 | **0.6357** |
+| 6 | Alibaba GTE-large-en v1.5 | 384 | 0.4741 | 0.6993 | 0.7156 | **0.6256** |
+| 7 | BAAI/bge-m3 | 384 | 0.4156 | 0.7182 | 0.7009 | **0.6159** |
+| 8 | Lexical (TF) | 4096 | 0.2852 | 0.7278 | 0.6885 | **0.5770** |
+| 9 | multilingual-e5-large | 384 | 0.3936 | 0.7038 | 0.3986 | **0.5750** |
+| 10 | Cohere multilingual-v3 | 384 | 0.3897 | 0.6823 | 0.5063 | **0.5701** |
 
 _multilingual-e5-large and Nomic embed-text v1.5 run without the instruction prefixes their model cards prescribe; see the protocol note above._
 
@@ -92,31 +91,29 @@ _NDCG@10, 4 tasks._
 | 1 | Voyage 4 Large | 0.6779 | 0.5615 | 0.2378 | 0.7535 | **0.5577** |
 | 2 | OpenAI text-embedding-3-large | 0.6905 | 0.5503 | 0.2163 | 0.7569 | **0.5535** |
 | 3 | Cohere embed-v4 | 0.6439 | 0.4941 | 0.1829 | 0.7482 | **0.5173** |
-| 4 | Latimal food-embed-v2 | 0.6202 | 0.5051 | 0.2618 | 0.6757 | **0.5157** |
-| 5 | Latimal food-embed-v1 | 0.6133 | 0.4348 | 0.2006 | 0.6646 | **0.4783** |
-| 6 | Alibaba GTE-large-en v1.5 | 0.6020 | 0.4686 | 0.2273 | 0.5986 | **0.4741** |
-| 7 | Nomic embed-text v1.5 | 0.5750 | 0.3661 | 0.1577 | 0.6461 | **0.4362** |
-| 8 | BAAI/bge-m3 | 0.5529 | 0.3364 | 0.1483 | 0.6247 | **0.4156** |
-| 9 | multilingual-e5-large | 0.5364 | 0.3164 | 0.1385 | 0.5831 | **0.3936** |
-| 10 | Cohere multilingual-v3 | 0.5134 | 0.3483 | 0.1371 | 0.5602 | **0.3897** |
-| 11 | Lexical (TF) | 0.5353 | 0.2011 | 0.0887 | 0.3157 | **0.2852** |
+| 4 | Latimal food-embed-v1 | 0.6202 | 0.5051 | 0.2618 | 0.6757 | **0.5157** |
+| 5 | Alibaba GTE-large-en v1.5 | 0.6020 | 0.4686 | 0.2273 | 0.5986 | **0.4741** |
+| 6 | Nomic embed-text v1.5 | 0.5750 | 0.3661 | 0.1577 | 0.6461 | **0.4362** |
+| 7 | BAAI/bge-m3 | 0.5529 | 0.3364 | 0.1483 | 0.6247 | **0.4156** |
+| 8 | multilingual-e5-large | 0.5364 | 0.3164 | 0.1385 | 0.5831 | **0.3936** |
+| 9 | Cohere multilingual-v3 | 0.5134 | 0.3483 | 0.1371 | 0.5602 | **0.3897** |
+| 10 | Lexical (TF) | 0.5353 | 0.2011 | 0.0887 | 0.3157 | **0.2852** |
 
 ### Matching
 _Best F1, 7 tasks._
 
 | Rank | Model | Indian | Global | Bev | Bakery | Portion | Noisy Menu | X-Lingual | **Avg** |
 |------|-------|------:|------:|------:|------:|------:|------:|------:|--------:|
-| 1 | Latimal food-embed-v1 | 0.8165 | 0.8673 | 0.7461 | 0.7545 | 0.9722 | 0.9164 | 0.8862 | **0.8513** |
-| 2 | Latimal food-embed-v2 | 0.8140 | 0.8581 | 0.7576 | 0.7607 | 0.9520 | 0.8882 | 0.8904 | **0.8459** |
-| 3 | OpenAI text-embedding-3-large | 0.7454 | 0.8284 | 0.7149 | 0.7349 | 0.8493 | 0.6850 | 0.7484 | **0.7580** |
-| 4 | Voyage 4 Large | 0.7178 | 0.7831 | 0.7192 | 0.7154 | 0.7909 | 0.6400 | 0.8196 | **0.7409** |
-| 5 | Cohere embed-v4 | 0.7316 | 0.8288 | 0.7095 | 0.6914 | 0.8354 | 0.6667 | 0.7214 | **0.7407** |
-| 6 | Nomic embed-text v1.5 | 0.7305 | 0.7320 | 0.7153 | 0.6838 | 0.8548 | 0.7500 | 0.7069 | **0.7390** |
-| 7 | Lexical (TF) | 0.6867 | 0.6868 | 0.7061 | 0.6824 | 0.8044 | 0.8215 | 0.7069 | **0.7278** |
-| 8 | BAAI/bge-m3 | 0.7107 | 0.7160 | 0.7061 | 0.6837 | 0.8207 | 0.6736 | 0.7169 | **0.7182** |
-| 9 | multilingual-e5-large | 0.6805 | 0.7157 | 0.7061 | 0.6879 | 0.7572 | 0.6482 | 0.7310 | **0.7038** |
-| 10 | Alibaba GTE-large-en v1.5 | 0.7048 | 0.6950 | 0.7098 | 0.6824 | 0.7246 | 0.6715 | 0.7069 | **0.6993** |
-| 11 | Cohere multilingual-v3 | 0.6941 | 0.6711 | 0.7061 | 0.6824 | 0.6687 | 0.6400 | 0.7136 | **0.6823** |
+| 1 | Latimal food-embed-v1 | 0.8140 | 0.8581 | 0.7576 | 0.7607 | 0.9520 | 0.8882 | 0.8904 | **0.8459** |
+| 2 | OpenAI text-embedding-3-large | 0.7454 | 0.8284 | 0.7149 | 0.7349 | 0.8493 | 0.6850 | 0.7484 | **0.7580** |
+| 3 | Voyage 4 Large | 0.7178 | 0.7831 | 0.7192 | 0.7154 | 0.7909 | 0.6400 | 0.8196 | **0.7409** |
+| 4 | Cohere embed-v4 | 0.7316 | 0.8288 | 0.7095 | 0.6914 | 0.8354 | 0.6667 | 0.7214 | **0.7407** |
+| 5 | Nomic embed-text v1.5 | 0.7305 | 0.7320 | 0.7153 | 0.6838 | 0.8548 | 0.7500 | 0.7069 | **0.7390** |
+| 6 | Lexical (TF) | 0.6867 | 0.6868 | 0.7061 | 0.6824 | 0.8044 | 0.8215 | 0.7069 | **0.7278** |
+| 7 | BAAI/bge-m3 | 0.7107 | 0.7160 | 0.7061 | 0.6837 | 0.8207 | 0.6736 | 0.7169 | **0.7182** |
+| 8 | multilingual-e5-large | 0.6805 | 0.7157 | 0.7061 | 0.6879 | 0.7572 | 0.6482 | 0.7310 | **0.7038** |
+| 9 | Alibaba GTE-large-en v1.5 | 0.7048 | 0.6950 | 0.7098 | 0.6824 | 0.7246 | 0.6715 | 0.7069 | **0.6993** |
+| 10 | Cohere multilingual-v3 | 0.6941 | 0.6711 | 0.7061 | 0.6824 | 0.6687 | 0.6400 | 0.7136 | **0.6823** |
 
 ### Classification
 _Macro F1, 1 task._
@@ -125,15 +122,14 @@ _Macro F1, 1 task._
 |------|-------|------:|--------:|
 | 1 | OpenAI text-embedding-3-large | 0.8329 | **0.8329** |
 | 2 | Voyage 4 Large | 0.7895 | **0.7895** |
-| 3 | Latimal food-embed-v2 | 0.7481 | **0.7481** |
-| 4 | Latimal food-embed-v1 | 0.7382 | **0.7382** |
-| 5 | Cohere embed-v4 | 0.7369 | **0.7369** |
-| 6 | Alibaba GTE-large-en v1.5 | 0.7156 | **0.7156** |
-| 7 | Nomic embed-text v1.5 | 0.7103 | **0.7103** |
-| 8 | BAAI/bge-m3 | 0.7009 | **0.7009** |
-| 9 | Lexical (TF) | 0.6885 | **0.6885** |
-| 10 | Cohere multilingual-v3 | 0.5063 | **0.5063** |
-| 11 | multilingual-e5-large | 0.3986 | **0.3986** |
+| 3 | Latimal food-embed-v1 | 0.7481 | **0.7481** |
+| 4 | Cohere embed-v4 | 0.7369 | **0.7369** |
+| 5 | Alibaba GTE-large-en v1.5 | 0.7156 | **0.7156** |
+| 6 | Nomic embed-text v1.5 | 0.7103 | **0.7103** |
+| 7 | BAAI/bge-m3 | 0.7009 | **0.7009** |
+| 8 | Lexical (TF) | 0.6885 | **0.6885** |
+| 9 | Cohere multilingual-v3 | 0.5063 | **0.5063** |
+| 10 | multilingual-e5-large | 0.3986 | **0.3986** |
 
 ### Reproduce Any Row
 
@@ -149,7 +145,7 @@ foodeval run --model openai:text-embedding-3-large --dim 384 --output results/op
 foodeval run --model cohere:embed-v4.0 --dim 384 --output results/cohere_embed_v4_384.json
 foodeval run --model cohere:embed-multilingual-v3.0 --dim 384 --output results/cohere_multilingual_v3_384.json
 foodeval run --model voyage:voyage-4-large --dim 384 --output results/voyage_4_large_384.json
-LATIMAL_API_KEY=... python3 scripts/run_latimal.py --dim 384 --output results/latimal_food_embed_v2_384.json
+LATIMAL_API_KEY=... python3 scripts/run_latimal.py --dim 384 --output results/latimal_food_embed_v1_384.json
 ```
 
 Three notes for reproducers. The published local rows were measured with sentence-transformers 5.3.0, torch 2.10.0, and scikit-learn 1.8.0 on Apple Silicon (MPS); if your numbers differ in the last decimals, check those versions first. Shipped result files carry curated display names, and their timings reflect cached re-aggregation rather than wall-clock runs; a rerun's `model_name` will be the adapter's raw name. Only the scores need to match, with one exception. For the Latimal row, the production /embed endpoint applies standard input normalization, so an API rerun scores above the published row wherever inputs carry markup noise. In our verification run the aggregate came back +0.012 (task deltas -0.004 to +0.037, the largest on Bakery Match). The published row was measured on raw text, like every other row.
