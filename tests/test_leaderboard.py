@@ -325,8 +325,8 @@ class TestFormatOverallTable:
     def test_shows_category_scores(self):
         entry = _make_entry(task_scores={"food_search": 0.80, "cuisine_classify": 0.60})
         table = format_overall_table([entry])
-        assert "0.8000" in table
-        assert "0.6000" in table
+        assert "0.80" in table
+        assert "0.60" in table
 
 
 # =========================================================================

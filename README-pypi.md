@@ -4,7 +4,7 @@
 
 **The food-domain benchmark for text embedding models.**
 
-Mainstream embedding benchmarks (MTEB, BEIR) contain no menu- or dish-level evaluations. The closest thing, NFCorpus, is medical-literature retrieval seeded from nutrition topics. Models that do well on those benchmarks stumble on food text. On our leaderboard, OpenAI's text-embedding-3-large, requested at d=384 through its native dimensions parameter, returns "egg white omelette" as its top hit for "egg free options" and "lassi" for "lactose free". Both queries score an NDCG@10 of 0.0, verifiable in its shipped result file. No general-purpose model reaches 0.24 NDCG@10 on diet and allergen search; Latimal food-embed-v1 is the first row on the board to clear it at 0.2618.
+Mainstream embedding benchmarks (MTEB, BEIR) contain no menu- or dish-level evaluations. The closest thing, NFCorpus, is medical-literature retrieval seeded from nutrition topics. Models that do well on those benchmarks stumble on food text. On our leaderboard, OpenAI's text-embedding-3-large, requested at d=384 through its native dimensions parameter, returns "egg white omelette" as its top hit for "egg free options" and "lassi" for "lactose free". Both queries score an NDCG@10 of 0.0, verifiable in its shipped result file. No general-purpose model reaches 0.24 NDCG@10 on diet and allergen search; Latimal food-embed-v1 is the first row on the board to clear it at 0.26.
 
 On cross-lingual matching, two popular English-focused open-weight models (Nomic embed-text v1.5, Alibaba GTE-large-en v1.5) sit exactly at the all-positive floor, the F1 for calling every pair a match. That part is expected. The sharper result: the three dedicated multilingual models on the board (BAAI/bge-m3, multilingual-e5-large, Cohere multilingual-v3) clear the term-frequency baseline on that task by under 2.5 points of F1, while Voyage 4 Large, the strongest general-purpose model there, clears it by more than 11. bge-m3 prescribes no prefixes, so its margin is clean; the e5 row runs without its card's prefixes (see the protocol note below). FoodEval measures what generic benchmarks miss.
 
@@ -64,22 +64,22 @@ A note on protocol, because the details change how you read the table. OpenAI is
 
 Cohere, Voyage, and Latimal food-embed-v1 use their retrieval query/document treatment on search tasks (queries encoded as search queries, everything else as documents); Cohere's classification and clustering input types are not used, so every text passes through each model's retrieval treatment. Open-weight models are encoded as raw text with no instruction prefixes throughout, including models whose cards recommend or require them (multilingual-e5-large, Nomic embed-text v1.5); both cards prescribe prefixes for classification and clustering too, so those rows can be understated beyond retrieval. Prefixed runs are welcome as separate submissions (the package ships a `PromptedAdapter` wrapper for exactly this).
 
-Latimal food-embed-v1 is our model. We publish the benchmark and hold a row on it, measured locally with the same harness; the public API is the reproduction route. The sub-tables below show where it loses: Voyage, OpenAI, and Cohere embed-v4 outscore it on bare Search overall (while Latimal leads diet/allergen search at 0.2618); OpenAI and Voyage outscore it on Classification. The no-training rule binds our row too. We screen our training corpora against the benchmark data for overlap, and the removal policy in [CONTRIBUTING](https://github.com/latimal/foodeval/blob/main/CONTRIBUTING.md) applies to our row as it does to any submission. Reproduce the row with [`scripts/run_latimal.py`](https://github.com/latimal/foodeval/blob/main/scripts/run_latimal.py) and an API key from [latimal.com](https://latimal.com) (self-serve; the free credit grant covers the full suite about ten times over). That script is the custom-adapter route for any model without a built-in adapter; its one caveat is in the reproducer notes below.
+Latimal food-embed-v1 is our model. We publish the benchmark and hold a row on it, measured locally with the same harness; the public API is the reproduction route. The sub-tables below show where it loses: Voyage, OpenAI, and Cohere embed-v4 outscore it on bare Search overall (while Latimal leads diet/allergen search at 0.26); OpenAI and Voyage outscore it on Classification. The no-training rule binds our row too. We screen our training corpora against the benchmark data for overlap, and the removal policy in [CONTRIBUTING](https://github.com/latimal/foodeval/blob/main/CONTRIBUTING.md) applies to our row as it does to any submission. Reproduce the row with [`scripts/run_latimal.py`](https://github.com/latimal/foodeval/blob/main/scripts/run_latimal.py) and an API key from [latimal.com](https://latimal.com) (self-serve; the free credit grant covers the full suite about ten times over). That script is the custom-adapter route for any model without a built-in adapter; its one caveat is in the reproducer notes below.
 
 ### Overall
 
 | Rank | Model | Dim | Search | Matching | Classification | **FoodEval Score** |
 |------|-------|----:|-------:|---------:|---------------:|-------------------:|
-| 1 | Latimal food-embed-v1 | 384 | 0.5157 | 0.8459 | 0.7481 | **0.7277** |
-| 2 | OpenAI text-embedding-3-large | 384 | 0.5535 | 0.7580 | 0.8329 | **0.6961** |
-| 3 | Voyage 4 Large | 384 | 0.5577 | 0.7409 | 0.7895 | **0.6838** |
-| 4 | Cohere embed-v4 | 384 | 0.5173 | 0.7407 | 0.7369 | **0.6659** |
-| 5 | Nomic embed-text v1.5 | 384 | 0.4362 | 0.7390 | 0.7103 | **0.6357** |
-| 6 | Alibaba GTE-large-en v1.5 | 384 | 0.4741 | 0.6993 | 0.7156 | **0.6256** |
-| 7 | BAAI/bge-m3 | 384 | 0.4156 | 0.7182 | 0.7009 | **0.6159** |
-| 8 | Lexical (TF) | 4096 | 0.2852 | 0.7278 | 0.6885 | **0.5770** |
-| 9 | multilingual-e5-large | 384 | 0.3936 | 0.7038 | 0.3986 | **0.5750** |
-| 10 | Cohere multilingual-v3 | 384 | 0.3897 | 0.6823 | 0.5063 | **0.5701** |
+| 1 | Latimal food-embed-v1 | 384 | 0.52 | 0.85 | 0.75 | **0.73** |
+| 2 | OpenAI text-embedding-3-large | 384 | 0.55 | 0.76 | 0.83 | **0.70** |
+| 3 | Voyage 4 Large | 384 | 0.56 | 0.74 | 0.79 | **0.68** |
+| 4 | Cohere embed-v4 | 384 | 0.52 | 0.74 | 0.74 | **0.67** |
+| 5 | Nomic embed-text v1.5 | 384 | 0.44 | 0.74 | 0.71 | **0.64** |
+| 6 | Alibaba GTE-large-en v1.5 | 384 | 0.47 | 0.70 | 0.72 | **0.63** |
+| 7 | BAAI/bge-m3 | 384 | 0.42 | 0.72 | 0.70 | **0.62** |
+| 8 | Lexical (TF) | 4096 | 0.29 | 0.73 | 0.69 | **0.58** |
+| 9 | multilingual-e5-large | 384 | 0.39 | 0.70 | 0.40 | **0.57** |
+| 10 | Cohere multilingual-v3 | 384 | 0.39 | 0.68 | 0.51 | **0.57** |
 
 _multilingual-e5-large and Nomic embed-text v1.5 run without the instruction prefixes their model cards prescribe; see the protocol note above._
 
@@ -88,48 +88,48 @@ _NDCG@10, 4 tasks._
 
 | Rank | Model | Food | Concept | Diet | Noisy | **Avg** |
 |------|-------|------:|------:|------:|------:|--------:|
-| 1 | Voyage 4 Large | 0.6779 | 0.5615 | 0.2378 | 0.7535 | **0.5577** |
-| 2 | OpenAI text-embedding-3-large | 0.6905 | 0.5503 | 0.2163 | 0.7569 | **0.5535** |
-| 3 | Cohere embed-v4 | 0.6439 | 0.4941 | 0.1829 | 0.7482 | **0.5173** |
-| 4 | Latimal food-embed-v1 | 0.6202 | 0.5051 | 0.2618 | 0.6757 | **0.5157** |
-| 5 | Alibaba GTE-large-en v1.5 | 0.6020 | 0.4686 | 0.2273 | 0.5986 | **0.4741** |
-| 6 | Nomic embed-text v1.5 | 0.5750 | 0.3661 | 0.1577 | 0.6461 | **0.4362** |
-| 7 | BAAI/bge-m3 | 0.5529 | 0.3364 | 0.1483 | 0.6247 | **0.4156** |
-| 8 | multilingual-e5-large | 0.5364 | 0.3164 | 0.1385 | 0.5831 | **0.3936** |
-| 9 | Cohere multilingual-v3 | 0.5134 | 0.3483 | 0.1371 | 0.5602 | **0.3897** |
-| 10 | Lexical (TF) | 0.5353 | 0.2011 | 0.0887 | 0.3157 | **0.2852** |
+| 1 | Voyage 4 Large | 0.68 | 0.56 | 0.24 | 0.75 | **0.56** |
+| 2 | OpenAI text-embedding-3-large | 0.69 | 0.55 | 0.22 | 0.76 | **0.55** |
+| 3 | Cohere embed-v4 | 0.64 | 0.49 | 0.18 | 0.75 | **0.52** |
+| 4 | Latimal food-embed-v1 | 0.62 | 0.51 | 0.26 | 0.68 | **0.52** |
+| 5 | Alibaba GTE-large-en v1.5 | 0.60 | 0.47 | 0.23 | 0.60 | **0.47** |
+| 6 | Nomic embed-text v1.5 | 0.57 | 0.37 | 0.16 | 0.65 | **0.44** |
+| 7 | BAAI/bge-m3 | 0.55 | 0.34 | 0.15 | 0.62 | **0.42** |
+| 8 | multilingual-e5-large | 0.54 | 0.32 | 0.14 | 0.58 | **0.39** |
+| 9 | Cohere multilingual-v3 | 0.51 | 0.35 | 0.14 | 0.56 | **0.39** |
+| 10 | Lexical (TF) | 0.54 | 0.20 | 0.09 | 0.32 | **0.29** |
 
 ### Matching
 _Best F1, 7 tasks._
 
 | Rank | Model | Indian | Global | Bev | Bakery | Portion | Noisy Menu | X-Lingual | **Avg** |
 |------|-------|------:|------:|------:|------:|------:|------:|------:|--------:|
-| 1 | Latimal food-embed-v1 | 0.8140 | 0.8581 | 0.7576 | 0.7607 | 0.9520 | 0.8882 | 0.8904 | **0.8459** |
-| 2 | OpenAI text-embedding-3-large | 0.7454 | 0.8284 | 0.7149 | 0.7349 | 0.8493 | 0.6850 | 0.7484 | **0.7580** |
-| 3 | Voyage 4 Large | 0.7178 | 0.7831 | 0.7192 | 0.7154 | 0.7909 | 0.6400 | 0.8196 | **0.7409** |
-| 4 | Cohere embed-v4 | 0.7316 | 0.8288 | 0.7095 | 0.6914 | 0.8354 | 0.6667 | 0.7214 | **0.7407** |
-| 5 | Nomic embed-text v1.5 | 0.7305 | 0.7320 | 0.7153 | 0.6838 | 0.8548 | 0.7500 | 0.7069 | **0.7390** |
-| 6 | Lexical (TF) | 0.6867 | 0.6868 | 0.7061 | 0.6824 | 0.8044 | 0.8215 | 0.7069 | **0.7278** |
-| 7 | BAAI/bge-m3 | 0.7107 | 0.7160 | 0.7061 | 0.6837 | 0.8207 | 0.6736 | 0.7169 | **0.7182** |
-| 8 | multilingual-e5-large | 0.6805 | 0.7157 | 0.7061 | 0.6879 | 0.7572 | 0.6482 | 0.7310 | **0.7038** |
-| 9 | Alibaba GTE-large-en v1.5 | 0.7048 | 0.6950 | 0.7098 | 0.6824 | 0.7246 | 0.6715 | 0.7069 | **0.6993** |
-| 10 | Cohere multilingual-v3 | 0.6941 | 0.6711 | 0.7061 | 0.6824 | 0.6687 | 0.6400 | 0.7136 | **0.6823** |
+| 1 | Latimal food-embed-v1 | 0.81 | 0.86 | 0.76 | 0.76 | 0.95 | 0.89 | 0.89 | **0.85** |
+| 2 | OpenAI text-embedding-3-large | 0.75 | 0.83 | 0.71 | 0.73 | 0.85 | 0.69 | 0.75 | **0.76** |
+| 3 | Voyage 4 Large | 0.72 | 0.78 | 0.72 | 0.72 | 0.79 | 0.64 | 0.82 | **0.74** |
+| 4 | Cohere embed-v4 | 0.73 | 0.83 | 0.71 | 0.69 | 0.84 | 0.67 | 0.72 | **0.74** |
+| 5 | Nomic embed-text v1.5 | 0.73 | 0.73 | 0.72 | 0.68 | 0.85 | 0.75 | 0.71 | **0.74** |
+| 6 | Lexical (TF) | 0.69 | 0.69 | 0.71 | 0.68 | 0.80 | 0.82 | 0.71 | **0.73** |
+| 7 | BAAI/bge-m3 | 0.71 | 0.72 | 0.71 | 0.68 | 0.82 | 0.67 | 0.72 | **0.72** |
+| 8 | multilingual-e5-large | 0.68 | 0.72 | 0.71 | 0.69 | 0.76 | 0.65 | 0.73 | **0.70** |
+| 9 | Alibaba GTE-large-en v1.5 | 0.70 | 0.69 | 0.71 | 0.68 | 0.72 | 0.67 | 0.71 | **0.70** |
+| 10 | Cohere multilingual-v3 | 0.69 | 0.67 | 0.71 | 0.68 | 0.67 | 0.64 | 0.71 | **0.68** |
 
 ### Classification
 _Macro F1, 1 task._
 
 | Rank | Model | Cuisine | **Avg** |
 |------|-------|------:|--------:|
-| 1 | OpenAI text-embedding-3-large | 0.8329 | **0.8329** |
-| 2 | Voyage 4 Large | 0.7895 | **0.7895** |
-| 3 | Latimal food-embed-v1 | 0.7481 | **0.7481** |
-| 4 | Cohere embed-v4 | 0.7369 | **0.7369** |
-| 5 | Alibaba GTE-large-en v1.5 | 0.7156 | **0.7156** |
-| 6 | Nomic embed-text v1.5 | 0.7103 | **0.7103** |
-| 7 | BAAI/bge-m3 | 0.7009 | **0.7009** |
-| 8 | Lexical (TF) | 0.6885 | **0.6885** |
-| 9 | Cohere multilingual-v3 | 0.5063 | **0.5063** |
-| 10 | multilingual-e5-large | 0.3986 | **0.3986** |
+| 1 | OpenAI text-embedding-3-large | 0.83 | **0.83** |
+| 2 | Voyage 4 Large | 0.79 | **0.79** |
+| 3 | Latimal food-embed-v1 | 0.75 | **0.75** |
+| 4 | Cohere embed-v4 | 0.74 | **0.74** |
+| 5 | Alibaba GTE-large-en v1.5 | 0.72 | **0.72** |
+| 6 | Nomic embed-text v1.5 | 0.71 | **0.71** |
+| 7 | BAAI/bge-m3 | 0.70 | **0.70** |
+| 8 | Lexical (TF) | 0.69 | **0.69** |
+| 9 | Cohere multilingual-v3 | 0.51 | **0.51** |
+| 10 | multilingual-e5-large | 0.40 | **0.40** |
 
 ### Reproduce Any Row
 
@@ -148,7 +148,7 @@ foodeval run --model voyage:voyage-4-large --dim 384 --output results/voyage_4_l
 LATIMAL_API_KEY=... python3 scripts/run_latimal.py --dim 384 --output results/latimal_food_embed_v1_384.json
 ```
 
-Three notes for reproducers. The published local rows were measured with sentence-transformers 5.3.0, torch 2.10.0, and scikit-learn 1.8.0 on Apple Silicon (MPS); if your numbers differ in the last decimals, check those versions first. Shipped result files carry curated display names, and their timings reflect cached re-aggregation rather than wall-clock runs; a rerun's `model_name` will be the adapter's raw name. Only the scores need to match, with one exception. For the Latimal row, the production /embed endpoint applies standard input normalization, so an API rerun scores above the published row wherever inputs carry markup noise. In our verification run the aggregate came back +0.012 (task deltas -0.004 to +0.037, the largest on Bakery Match). The published row was measured on raw text, like every other row.
+Three notes for reproducers. The published local rows were measured with sentence-transformers 5.3.0, torch 2.10.0, and scikit-learn 1.8.0 on Apple Silicon (MPS); if your numbers differ in the last decimals, check those versions first. Shipped result files carry curated display names, and their timings reflect cached re-aggregation rather than wall-clock runs; a rerun's `model_name` will be the adapter's raw name. Only the scores need to match, with one exception. For the Latimal row, the production /embed endpoint applies standard input normalization, so an API rerun scores above the published row wherever inputs carry markup noise. In our verification run the aggregate came back +0.01 (task deltas -0.00 to +0.04, the largest on Bakery Match). The published row was measured on raw text, like every other row.
 
 To submit your model's results, see [Contributing Results](https://github.com/latimal/foodeval#contributing-results).
 
@@ -168,7 +168,7 @@ To submit your model's results, see [Contributing Results](https://github.com/la
 
 ### Noisy Search
 
-46 queries with realistic misspellings and abbreviations ("bbq burgeer," "bibimbab," "paner tikka") matched against 304 corpus items. Real users do not type menu item names correctly. This task measures robustness to the kind of input a production search bar actually receives. The Lexical (TF) baseline manages only 0.316 NDCG@10 here, less than half what the leading dense models score on the same queries; subword-tokenized models handle noise much better.
+46 queries with realistic misspellings and abbreviations ("bbq burgeer," "bibimbab," "paner tikka") matched against 304 corpus items. Real users do not type menu item names correctly. This task measures robustness to the kind of input a production search bar actually receives. The Lexical (TF) baseline manages only 0.32 NDCG@10 here, less than half what the leading dense models score on the same queries; subword-tokenized models handle noise much better.
 
 ### Indian Match
 
@@ -419,12 +419,12 @@ result.to_json("results/my_model.json")
 ### Metrics
 
 - **NDCG@10** for retrieval tasks. Normalized Discounted Cumulative Gain at rank 10, computed from graded relevance judgments with exponential gains (2^rel - 1) and log2 position discounts; the normalizer is the ideal DCG at the same rank-10 cut, taken over the query's complete relevance set (the standard definition), so a perfect ranking scores 1.0 on every query. All corpus items are ranked by cosine similarity against the query embedding. Mean NDCG@10 across all queries is the primary score.
-- **Best F1** for pair classification tasks. Cosine similarity is computed for each pair. A threshold sweep finds the operating point that maximizes F1 score. The sweep uses the actual observed similarity values as threshold candidates, guaranteeing the true optimal threshold is found. Two properties to keep in mind when reading Best F1. First, because the threshold is chosen on the evaluation pairs themselves, Best F1 is an oracle operating point and an upper bound on deployed F1; choosing the threshold this way is standard practice for pair classification. Second, the metric has a floor: predicting every pair positive yields 2p/(1+p), where p is the positive rate; on these tasks that floor ranges from 0.639 (Indian Match) to 0.707 (Cross-Lingual Match). A score at the floor (several appear in the leaderboard, e.g. 0.7061 on Beverage Match) means no similarity threshold separates same-dish from different-dish pairs better than calling every pair a match.
+- **Best F1** for pair classification tasks. Cosine similarity is computed for each pair. A threshold sweep finds the operating point that maximizes F1 score. The sweep uses the actual observed similarity values as threshold candidates, guaranteeing the true optimal threshold is found. Two properties to keep in mind when reading Best F1. First, because the threshold is chosen on the evaluation pairs themselves, Best F1 is an oracle operating point and an upper bound on deployed F1; choosing the threshold this way is standard practice for pair classification. Second, the metric has a floor: predicting every pair positive yields 2p/(1+p), where p is the positive rate; on these tasks that floor ranges from 0.64 (Indian Match) to 0.71 (Cross-Lingual Match). A score at the floor (several appear in the leaderboard, e.g. 0.71 on Beverage Match) means no similarity threshold separates same-dish from different-dish pairs better than calling every pair a match.
 - **Macro F1** for classification. A LogisticRegression probe is trained on frozen embeddings with an 80/20 stratified split. The experiment is repeated across 10 random seeds (42-51). Mean macro F1 across seeds is reported along with standard deviation.
 
 ### Aggregate Score
 
-FoodEval Score is the unweighted mean of all 12 task main scores (1/12 each), stored as `aggregate_score` in result JSONs. That makes Matching, with 7 of the 12 tasks, the largest contributor to the composite. This is the flat-mean convention the original MTEB leaderboard popularized. It keeps the composite trivially recomputable: take the mean of the 12 `main_score` values. Hand-averaging the printed category cells can disagree in the last digit due to rounding. Category means for Search (mean NDCG@10 across 4 tasks), Matching (mean Best F1 across 7 tasks), and Classification (Macro F1) are reported alongside for capability-level comparison. Tasks have different scales (Best F1 has an all-positive floor of 0.639 to 0.707 on these tasks, while NDCG@10 on diet and allergen search tops out below 0.24), so the aggregate is best used for relative ranking rather than absolute interpretation.
+FoodEval Score is the unweighted mean of all 12 task main scores (1/12 each), stored as `aggregate_score` in result JSONs. That makes Matching, with 7 of the 12 tasks, the largest contributor to the composite. This is the flat-mean convention the original MTEB leaderboard popularized. It keeps the composite trivially recomputable: take the mean of the 12 `main_score` values. Hand-averaging the printed category cells can disagree in the last digit due to rounding. Category means for Search (mean NDCG@10 across 4 tasks), Matching (mean Best F1 across 7 tasks), and Classification (Macro F1) are reported alongside for capability-level comparison. Tasks have different scales (Best F1 has an all-positive floor of 0.64 to 0.71 on these tasks, while NDCG@10 on diet and allergen search tops out below 0.24), so the aggregate is best used for relative ranking rather than absolute interpretation.
 
 ### Confidence Intervals
 

@@ -194,8 +194,8 @@ def format_overall_table(entries: list[LeaderboardEntry]) -> str:
         c = e.category_scores.get("Classification", 0.0)
         rows.append(
             f"| {rank} | {e.model_name} | {e.dimension} "
-            f"| {s:.4f} | {m:.4f} | {c:.4f} "
-            f"| **{e.foodeval_score:.4f}** |"
+            f"| {s:.2f} | {m:.2f} | {c:.2f} "
+            f"| **{e.foodeval_score:.2f}** |"
         )
     return "\n".join(rows)
 
@@ -225,12 +225,12 @@ def format_category_table(entries: list[LeaderboardEntry], category: str) -> str
         scores = []
         for t in active_tasks:
             s = e.task_scores.get(t, 0.0)
-            scores.append(f"{s:.4f}" if s > 0 else "-")
+            scores.append(f"{s:.2f}" if s > 0 else "-")
         cat_avg = e.category_scores.get(category, 0.0)
         rows.append(
             f"| {rank} | {e.model_name} | "
             + " | ".join(scores)
-            + f" | **{cat_avg:.4f}** |"
+            + f" | **{cat_avg:.2f}** |"
         )
     return "\n".join(rows)
 
@@ -253,12 +253,12 @@ def format_result_table(entries: list[LeaderboardEntry]) -> str:
         scores = []
         for t in active_tasks:
             s = entry.task_scores.get(t, 0.0)
-            scores.append(f"{s:.4f}" if s > 0 else "-")
+            scores.append(f"{s:.2f}" if s > 0 else "-")
 
         row = (
             f"| {rank} | {entry.model_name} | {entry.dimension} | "
             + " | ".join(scores)
-            + f" | **{entry.foodeval_score:.4f}** |"
+            + f" | **{entry.foodeval_score:.2f}** |"
         )
         rows.append(row)
 
