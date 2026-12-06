@@ -4,7 +4,7 @@
 
 **The food-domain benchmark for text embedding models.**
 
-Mainstream embedding benchmarks (MTEB, BEIR) contain no menu- or dish-level evaluations. The closest thing, NFCorpus, is medical-literature retrieval seeded from nutrition topics. Models that do well on those benchmarks stumble on food text. On our leaderboard, OpenAI's text-embedding-3-large, requested at d=384 through its native dimensions parameter, returns "egg white omelette" as its top hit for "egg free options" and "lassi" for "lactose free". Both queries score an NDCG@10 of 0.0, verifiable in its shipped result file. No general-purpose model reaches 0.24 NDCG@10 on diet and allergen search; Latimal food-embed-v1 is the first row on the board to clear it at 0.26.
+Mainstream embedding benchmarks (MTEB, BEIR) contain no menu- or dish-level evaluations. The closest thing, NFCorpus, is medical-literature retrieval seeded from nutrition topics. Models that do well on those benchmarks stumble on food text. On our leaderboard, OpenAI's text-embedding-3-large, requested at d=384 through its native dimensions parameter, returns "egg white omelette" as its top hit for "egg free options" and "lassi" for "lactose free". Both queries score an NDCG@10 of 0.0, verifiable in its shipped result file. No general-purpose model reaches 0.24 NDCG@10 on diet and allergen search; Latimal food-embed-v1 is the only row on the board to clear it, at 0.30.
 
 On cross-lingual matching, two popular English-focused open-weight models (Nomic embed-text v1.5, Alibaba GTE-large-en v1.5) sit exactly at the all-positive floor, the F1 for calling every pair a match. That part is expected. The sharper result: the three dedicated multilingual models on the board (BAAI/bge-m3, multilingual-e5-large, Cohere multilingual-v3) clear the term-frequency baseline on that task by under 2.5 points of F1, while Voyage 4 Large, the strongest general-purpose model there, clears it by more than 11. bge-m3 prescribes no prefixes, so its margin is clean; the e5 row runs without its card's prefixes (see the protocol note below). FoodEval measures what generic benchmarks miss.
 
@@ -64,13 +64,13 @@ A note on protocol, because the details change how you read the table. OpenAI is
 
 Cohere, Voyage, and Latimal food-embed-v1 use their retrieval query/document treatment on search tasks (queries encoded as search queries, everything else as documents); Cohere's classification and clustering input types are not used, so every text passes through each model's retrieval treatment. Open-weight models are encoded as raw text with no instruction prefixes throughout, including models whose cards recommend or require them (multilingual-e5-large, Nomic embed-text v1.5); both cards prescribe prefixes for classification and clustering too, so those rows can be understated beyond retrieval. Prefixed runs are welcome as separate submissions (the package ships a `PromptedAdapter` wrapper for exactly this).
 
-Latimal food-embed-v1 is our model. We publish the benchmark and hold a row on it, measured locally with the same harness; the public API is the reproduction route. The sub-tables below show where it loses: Voyage, OpenAI, and Cohere embed-v4 outscore it on bare Search overall (while Latimal leads diet/allergen search at 0.26); OpenAI and Voyage outscore it on Classification. The no-training rule binds our row too. We screen our training corpora against the benchmark data for overlap, and the removal policy in [CONTRIBUTING](https://github.com/latimal/foodeval/blob/main/CONTRIBUTING.md) applies to our row as it does to any submission. Reproduce the row with [`scripts/run_latimal.py`](scripts/run_latimal.py) and an API key from [latimal.com](https://latimal.com) (self-serve; the free credit grant covers the full suite about ten times over). That script is the custom-adapter route for any model without a built-in adapter; its one caveat is in the reproducer notes below.
+Latimal food-embed-v1 is our model. We publish the benchmark and hold a row on it, measured locally with the same harness; the public API is the reproduction route. The sub-tables below show where it loses: OpenAI and Voyage outscore it on Classification (0.83 and 0.79 vs. 0.77), OpenAI leads Food Search (0.69 vs. 0.68), and OpenAI, Voyage, and Cohere embed-v4 outscore it on Noisy Search (0.75 to 0.76 vs. 0.74). The no-training rule binds our row too. We screen our training corpora against the benchmark data for overlap, and the removal policy in [CONTRIBUTING](https://github.com/latimal/foodeval/blob/main/CONTRIBUTING.md) applies to our row as it does to any submission. Reproduce the row with [`scripts/run_latimal.py`](scripts/run_latimal.py) and an API key from [latimal.com](https://latimal.com) (self-serve; the free credit grant covers the full suite about ten times over). That script is the custom-adapter route for any model without a built-in adapter; its one caveat is in the reproducer notes below.
 
 ### Overall
 
 | Rank | Model | Dim | Search | Matching | Classification | **FoodEval Score** |
 |------|-------|----:|-------:|---------:|---------------:|-------------------:|
-| 1 | Latimal food-embed-v1 | 384 | 0.52 | 0.85 | 0.75 | **0.73** |
+| 1 | Latimal food-embed-v1 | 384 | 0.57 | 0.84 | 0.77 | **0.74** |
 | 2 | OpenAI text-embedding-3-large | 384 | 0.55 | 0.76 | 0.83 | **0.70** |
 | 3 | Voyage 4 Large | 384 | 0.56 | 0.74 | 0.79 | **0.68** |
 | 4 | Cohere embed-v4 | 384 | 0.52 | 0.74 | 0.74 | **0.67** |
@@ -88,10 +88,10 @@ _NDCG@10, 4 tasks._
 
 | Rank | Model | Food | Concept | Diet | Noisy | **Avg** |
 |------|-------|------:|------:|------:|------:|--------:|
-| 1 | Voyage 4 Large | 0.68 | 0.56 | 0.24 | 0.75 | **0.56** |
-| 2 | OpenAI text-embedding-3-large | 0.69 | 0.55 | 0.22 | 0.76 | **0.55** |
-| 3 | Cohere embed-v4 | 0.64 | 0.49 | 0.18 | 0.75 | **0.52** |
-| 4 | Latimal food-embed-v1 | 0.62 | 0.51 | 0.26 | 0.68 | **0.52** |
+| 1 | Latimal food-embed-v1 | 0.68 | 0.58 | 0.30 | 0.74 | **0.57** |
+| 2 | Voyage 4 Large | 0.68 | 0.56 | 0.24 | 0.75 | **0.56** |
+| 3 | OpenAI text-embedding-3-large | 0.69 | 0.55 | 0.22 | 0.76 | **0.55** |
+| 4 | Cohere embed-v4 | 0.64 | 0.49 | 0.18 | 0.75 | **0.52** |
 | 5 | Alibaba GTE-large-en v1.5 | 0.60 | 0.47 | 0.23 | 0.60 | **0.47** |
 | 6 | Nomic embed-text v1.5 | 0.57 | 0.37 | 0.16 | 0.65 | **0.44** |
 | 7 | BAAI/bge-m3 | 0.55 | 0.34 | 0.15 | 0.62 | **0.42** |
@@ -104,7 +104,7 @@ _Best F1, 7 tasks._
 
 | Rank | Model | Indian | Global | Bev | Bakery | Portion | Noisy Menu | X-Lingual | **Avg** |
 |------|-------|------:|------:|------:|------:|------:|------:|------:|--------:|
-| 1 | Latimal food-embed-v1 | 0.81 | 0.86 | 0.76 | 0.76 | 0.95 | 0.89 | 0.89 | **0.85** |
+| 1 | Latimal food-embed-v1 | 0.82 | 0.86 | 0.75 | 0.76 | 0.93 | 0.84 | 0.89 | **0.84** |
 | 2 | OpenAI text-embedding-3-large | 0.75 | 0.83 | 0.71 | 0.73 | 0.85 | 0.69 | 0.75 | **0.76** |
 | 3 | Voyage 4 Large | 0.72 | 0.78 | 0.72 | 0.72 | 0.79 | 0.64 | 0.82 | **0.74** |
 | 4 | Cohere embed-v4 | 0.73 | 0.83 | 0.71 | 0.69 | 0.84 | 0.67 | 0.72 | **0.74** |
@@ -122,7 +122,7 @@ _Macro F1, 1 task._
 |------|-------|------:|--------:|
 | 1 | OpenAI text-embedding-3-large | 0.83 | **0.83** |
 | 2 | Voyage 4 Large | 0.79 | **0.79** |
-| 3 | Latimal food-embed-v1 | 0.75 | **0.75** |
+| 3 | Latimal food-embed-v1 | 0.77 | **0.77** |
 | 4 | Cohere embed-v4 | 0.74 | **0.74** |
 | 5 | Alibaba GTE-large-en v1.5 | 0.72 | **0.72** |
 | 6 | Nomic embed-text v1.5 | 0.71 | **0.71** |
@@ -424,7 +424,7 @@ result.to_json("results/my_model.json")
 
 ### Aggregate Score
 
-FoodEval Score is the unweighted mean of all 12 task main scores (1/12 each), stored as `aggregate_score` in result JSONs. That makes Matching, with 7 of the 12 tasks, the largest contributor to the composite. This is the flat-mean convention the original MTEB leaderboard popularized. It keeps the composite trivially recomputable: take the mean of the 12 `main_score` values. Hand-averaging the printed category cells can disagree in the last digit due to rounding. Category means for Search (mean NDCG@10 across 4 tasks), Matching (mean Best F1 across 7 tasks), and Classification (Macro F1) are reported alongside for capability-level comparison. Tasks have different scales (Best F1 has an all-positive floor of 0.64 to 0.71 on these tasks, while NDCG@10 on diet and allergen search tops out below 0.24), so the aggregate is best used for relative ranking rather than absolute interpretation.
+FoodEval Score is the unweighted mean of all 12 task main scores (1/12 each), stored as `aggregate_score` in result JSONs. That makes Matching, with 7 of the 12 tasks, the largest contributor to the composite. This is the flat-mean convention the original MTEB leaderboard popularized. It keeps the composite trivially recomputable: take the mean of the 12 `main_score` values. Hand-averaging the printed category cells can disagree in the last digit due to rounding. Category means for Search (mean NDCG@10 across 4 tasks), Matching (mean Best F1 across 7 tasks), and Classification (Macro F1) are reported alongside for capability-level comparison. Tasks have different scales (Best F1 has an all-positive floor of 0.64 to 0.71 on these tasks, while NDCG@10 on diet and allergen search tops out at 0.30, and below 0.24 for general-purpose models), so the aggregate is best used for relative ranking rather than absolute interpretation.
 
 ### Confidence Intervals
 
@@ -446,7 +446,7 @@ Food delivery platforms process millions of menu items across dozens of language
 
 ### Why not just use MTEB?
 
-MTEB is the standard for general embedding evaluation. It contains no menu- or dish-level tasks (the closest, NFCorpus, retrieves medical literature for nutrition-seeded queries). Every model on our leaderboard, our own and the strongest general-purpose API models included, scores below 0.24 NDCG@10 on diet and allergen search, and two open-weight models sit at the all-positive floor on cross-lingual matching. FoodEval is complementary to MTEB: it measures domain-specific capabilities that general benchmarks do not surface.
+MTEB is the standard for general embedding evaluation. It contains no menu- or dish-level tasks (the closest, NFCorpus, retrieves medical literature for nutrition-seeded queries). Every general-purpose model on our leaderboard, including the strongest general-purpose API models, scores below 0.24 NDCG@10 on diet and allergen search (the top score is 0.30 from Latimal food-embed-v1), and two open-weight models sit at the all-positive floor on cross-lingual matching. FoodEval is complementary to MTEB: it measures domain-specific capabilities that general benchmarks do not surface.
 
 ### Can I submit results?
 

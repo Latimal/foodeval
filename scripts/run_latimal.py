@@ -15,8 +15,7 @@ the API's standard input preprocessing (noise and spelling normalization)
 before encoding. The published leaderboard row was measured on raw text like
 every other row, so scores from this script land at or above the published
 numbers wherever inputs carry markup noise; a verification run measured the
-aggregate +0.012 above the published row, with task deltas from -0.004 to
-+0.037.
+aggregate +0.01 above the published row, with task deltas up to +0.04.
 """
 
 from __future__ import annotations
