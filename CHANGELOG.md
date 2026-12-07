@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 (2026-12-07)
+
+- Updated published leaderboard results and README documentation for `Latimal food-embed-v1` (2-decimal display formatting; refreshed scores across Search, Matching, and Classification).
+- No task data, metric, or scoring changes; 0.1.0 and 0.1.1 results remain valid.
+
 ## 0.1.1 (2026-06-12)
 
 - Result JSONs now carry the benchmark release in `metadata.foodeval_version`,
