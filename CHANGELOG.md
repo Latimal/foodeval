@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: local models saved under the same folder name (for example two runs both saved as `final`) shared cached embeddings, so one could be scored with the other's vectors. The cache now tells them apart by full path and file contents on disk. Cached embeddings from sentence-transformers models are computed again once.
+
 ## 0.1.2 (2026-12-07)
 
 - Updated published leaderboard results and README documentation for `Latimal food-embed-v1` (2-decimal display formatting; refreshed scores across Search, Matching, and Classification).

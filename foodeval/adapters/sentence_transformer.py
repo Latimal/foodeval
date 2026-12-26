@@ -13,6 +13,9 @@ Usage:
 
 from __future__ import annotations
 
+import hashlib
+from pathlib import Path
+
 import numpy as np
 
 from foodeval.adapters.base import load_cache, save_cache
@@ -21,6 +24,24 @@ try:
     from sentence_transformers import SentenceTransformer
 except ImportError:
     SentenceTransformer = None  # type: ignore[assignment,misc]
+
+
+def _model_fingerprint(model_name_or_path: str) -> str:
+    """Identify the exact model behind a name, for the embedding cache.
+
+    Folder names such as ``final`` repeat across training runs, and a folder can
+    be overwritten by a later run. A local model is therefore identified by its
+    full path plus the size and modification time of its files.
+    """
+    path = Path(model_name_or_path)
+    parts = [model_name_or_path]
+    if path.is_dir():
+        root = path.resolve()
+        parts = [str(root)]
+        for file in sorted(f for f in root.rglob("*") if f.is_file()):
+            info = file.stat()
+            parts.append(f"{file.relative_to(root)}:{info.st_size}:{info.st_mtime_ns}")
+    return hashlib.sha256("\0".join(parts).encode("utf-8")).hexdigest()[:12]
 
 
 class SentenceTransformerAdapter:
@@ -55,6 +76,7 @@ class SentenceTransformerAdapter:
         self._model = SentenceTransformer(model_name_or_path, **kwargs)
         self._model_name = model_name_or_path
         self._truncate_dim = truncate_dim
+        self._cache_name = f"{self.name}-{_model_fingerprint(model_name_or_path)}"
 
     def encode(
         self,
@@ -72,7 +94,7 @@ class SentenceTransformerAdapter:
         Returns:
             Float32 array of shape (N, D).
         """
-        cached = load_cache(self.name, self.dimension, texts)
+        cached = load_cache(self._cache_name, self.dimension, texts)
         if cached is not None:
             return cached
 
@@ -95,7 +117,7 @@ class SentenceTransformerAdapter:
                 "A truncate_dim larger than the model's native width is "
                 "not supported."
             )
-        save_cache(self.name, self.dimension, texts, embeddings)
+        save_cache(self._cache_name, self.dimension, texts, embeddings)
         return embeddings
 
     def encode_queries(
@@ -110,7 +132,7 @@ class SentenceTransformerAdapter:
         if not q_prefix:
             return self.encode(texts, batch_size=batch_size, normalize=normalize)
 
-        cache_name = f"{self.name}__query"
+        cache_name = f"{self._cache_name}__query"
         cached = load_cache(cache_name, self.dimension, texts)
         if cached is not None:
             return cached
@@ -156,7 +178,8 @@ class SentenceTransformerAdapter:
     @property
     def name(self) -> str:
         """Human-readable model name for leaderboard display."""
-        base = self._model_name.split("/")[-1]
+        path = Path(self._model_name)
+        base = path.resolve().name if path.is_dir() else self._model_name.split("/")[-1]
         if self._truncate_dim is not None:
             return f"{base}-{self._truncate_dim}d"
         return base

@@ -327,6 +327,33 @@ class TestSentenceTransformerAdapterConstruction:
             adapter = sentence_transformer.SentenceTransformerAdapter("BAAI/bge-m3")
             assert adapter.name == "bge-m3"
 
+    def test_local_models_with_the_same_folder_name_do_not_share_cache(self, tmp_path):
+        """Two runs saved as ``final`` must not serve each other's embeddings."""
+        from foodeval.adapters import sentence_transformer
+
+        folders = [tmp_path / run / "final" for run in ("run-a", "run-b")]
+        for folder in folders:
+            folder.mkdir(parents=True)
+            (folder / "model.safetensors").write_bytes(b"weights")
+
+        def encode_with(path: str, value: float) -> np.ndarray:
+            model = MagicMock(prompts={})
+            model.get_sentence_embedding_dimension.return_value = 4
+            model.encode.return_value = np.full((1, 4), value, dtype=np.float32)
+            with patch.object(sentence_transformer, "SentenceTransformer", return_value=model):
+                adapter = sentence_transformer.SentenceTransformerAdapter(path)
+            assert adapter.name == "final"
+            return adapter.encode(["butter chicken"])
+
+        with patch("foodeval.adapters.base.CACHE_DIR", tmp_path / "cache"):
+            assert encode_with(str(folders[0]), 1.0)[0, 0] == 1.0
+            assert encode_with(f"{folders[1]}/", 2.0)[0, 0] == 2.0
+            # Same folder, with or without a trailing slash: served from cache.
+            assert encode_with(f"{folders[0]}/", 3.0)[0, 0] == 1.0
+            # Retrained in place: encoded again.
+            (folders[0] / "model.safetensors").write_bytes(b"new weights")
+            assert encode_with(str(folders[0]), 4.0)[0, 0] == 4.0
+
 
 # =========================================================================
 # Bedrock adapter: construction-only tests
