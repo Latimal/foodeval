@@ -354,6 +354,25 @@ class TestSentenceTransformerAdapterConstruction:
             (folders[0] / "model.safetensors").write_bytes(b"new weights")
             assert encode_with(str(folders[0]), 4.0)[0, 0] == 4.0
 
+    def test_linked_model_folder_keeps_its_name_and_notices_changes(self, tmp_path):
+        """A link names the model on the leaderboard, and linked subfolders count as its files."""
+        from foodeval.adapters import sentence_transformer
+
+        shared = tmp_path / "shared"
+        shared.mkdir()
+        (shared / "model.safetensors").write_bytes(b"weights")
+        run = tmp_path / "final"
+        run.mkdir()
+        (run / "0_Transformer").symlink_to(shared)
+        link = tmp_path / "food-v2"
+        link.symlink_to(run)
+
+        with patch.object(sentence_transformer, "SentenceTransformer", return_value=MagicMock(prompts={})):
+            assert sentence_transformer.SentenceTransformerAdapter(f"{link}/").name == "food-v2"
+        before = sentence_transformer._model_fingerprint(str(link))
+        (shared / "model.safetensors").write_bytes(b"new weights")
+        assert sentence_transformer._model_fingerprint(str(link)) != before
+
 
 # =========================================================================
 # Bedrock adapter: construction-only tests

@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 
 import numpy as np
@@ -38,10 +39,12 @@ def _model_fingerprint(model_name_or_path: str) -> str:
     if path.is_dir():
         root = path.resolve()
         parts = [str(root)]
-        for file in sorted(f for f in root.rglob("*") if f.is_file()):
+        # os.walk, because rglob skips folders that are symlinks
+        files = (Path(d, name) for d, _, names in os.walk(root, followlinks=True) for name in names)
+        for file in sorted(f for f in files if f.is_file()):
             info = file.stat()
             parts.append(f"{file.relative_to(root)}:{info.st_size}:{info.st_mtime_ns}")
-    return hashlib.sha256("\0".join(parts).encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha256("\0".join(parts).encode("utf-8", "surrogateescape")).hexdigest()[:12]
 
 
 class SentenceTransformerAdapter:
@@ -179,7 +182,9 @@ class SentenceTransformerAdapter:
     def name(self) -> str:
         """Human-readable model name for leaderboard display."""
         path = Path(self._model_name)
-        base = path.resolve().name if path.is_dir() else self._model_name.split("/")[-1]
+        base = self._model_name.split("/")[-1]
+        if path.is_dir():
+            base = path.name if path.name not in {"", ".."} else path.resolve().name
         if self._truncate_dim is not None:
             return f"{base}-{self._truncate_dim}d"
         return base
